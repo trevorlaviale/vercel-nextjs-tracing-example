@@ -1,34 +1,13 @@
 import { diag, DiagConsoleLogger, DiagLogLevel } from "@opentelemetry/api";
-import {
-  isOpenInferenceSpan,
-  OpenInferenceSimpleSpanProcessor,
-} from "@arizeai/openinference-vercel";
-import { OTLPTraceExporter } from "@opentelemetry/exporter-trace-otlp-proto";
-import { NodeTracerProvider } from "@opentelemetry/sdk-trace-node";
-import { resourceFromAttributes } from "@opentelemetry/resources";
-import { registerInstrumentations } from "@opentelemetry/instrumentation";
 
 diag.setLogger(new DiagConsoleLogger(), DiagLogLevel.DEBUG);
 
-export function register() {
-  const provider = new NodeTracerProvider({
-    resource: resourceFromAttributes({
-      model_id: "vercel-testing",
-      model_version: "1.0.0",
-    }),
-    spanProcessors: [
-      new OpenInferenceSimpleSpanProcessor({
-        exporter: new OTLPTraceExporter({
-          url: "https://otlp.arize.com/v1/traces",
-          headers: {
-            space_id: process.env.ARIZE_SPACE_ID || "",
-            api_key: process.env.ARIZE_API_KEY || "",
-          },
-        }),
-        spanFilter: isOpenInferenceSpan,
-      }),
-    ],
-  });
-  registerInstrumentations({});
-  provider.register();
+// You can either copy the code in any of the imported files below directly into here or just uncomment the import statements.
+// If using node.js best to conditionally import since it will not work at edge runtimes
+export async function register() {
+  await import("./registerOtelInstrumentation.example");
+  // if (process.env.NEXT_RUNTIME === "nodejs") {
+  //   await import("./nodeTraceProviderInstrumentation.example");
+  //   await import("./nodeSDKInstrumentation.example");
+  // }
 }
